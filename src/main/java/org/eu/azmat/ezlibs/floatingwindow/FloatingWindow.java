@@ -202,7 +202,9 @@ public class FloatingWindow extends Popup {
      * @param arrowX        the X position of the head of the arrow
      * @param arrowY        the Y position of the head of the arrow
      */
-    public void showAt(Node ownerNode, double windowX, double windowY, double windowWidth, double windowHeight, double arrowX, double arrowY) {
+    public void showAt(Node ownerNode, double windowX, double windowY, double windowWidth, double windowHeight,
+                       double arrowX, double arrowY) {
+
         this.lastWidth = windowWidth;
         this.lastHeight = windowHeight;
         Bounds winBounds = new BoundingBox(windowX, windowY, windowWidth, windowHeight);
