@@ -35,8 +35,19 @@ import javafx.stage.Screen;
 import java.util.Deque;
 import java.util.LinkedList;
 
+/**
+ * A class that represents a floating window that has an indication arrow, and can be dismissed using Esc or by pressing
+ * or clicking outside it.
+ */
 public class FloatingWindow extends Popup {
 
+    /**
+     * Used to initiate a node's EventDispatchChain.
+     * Since 'com.sun.javafx.event.EventDispatchChainImpl.java' is the only provided implementation of
+     * EventDispatchChain (which needs dealing with extra JVM args), this:
+     * <a href="https://stackoverflow.com/questions/49538364">https://stackoverflow.com/questions/49538364</a>
+     * simpler solution seemed better.
+     */
     private static class SimpleChain implements EventDispatchChain {
         private final Deque<EventDispatcher> dispatchers = new LinkedList<>();
 
@@ -68,41 +79,106 @@ public class FloatingWindow extends Popup {
         }
     }
 
-    private static final double WIN_BORDER = 4.0;
-    private final AnchorPane mainPane;
-    private final Polygon arrow;
-    private final Pane wrapPane;
-    private Node content;
+    private static final double DEF_BORDER_WIDTH = 4.0; // The default width of the window borders
+    private static final double DEF_GRIP_WIDTH = 30.0; // The default width the upper window border (used as a grip)
+    private final AnchorPane mainPane; // The Pane that will hold the future content of the window
+    private final Polygon arrow; // The Polygon that will form the arrow that point from the window towards a Node
+    private final Pane wrapPane; // The actual wrapping pane that wraps both the content and the arrow
+    private Node content; // The reference for the (changeable) window content
     private Point2D lastArrowPoint;
     private double lastWidth, lastHeight, lastX, lastY, difX, difY;
     private EventDispatchChain lastChain;
+    private double boarderWidth; // The width of the window borders
+    private double gripWidth; // The width the upper window border (used as a grip)
 
-    public FloatingWindow() {
+    /**
+     * A constructor that specifies the window boarders' width.
+     *
+     * @param boarderWidth  specifies the left, bottom, and right window borders' width.
+     * @param gripWidth     specifies the top/grip window boarder width.
+     */
+    public FloatingWindow(double boarderWidth, double gripWidth) {
         this.mainPane = new AnchorPane();
         this.arrow = new Polygon();
         this.wrapPane = new Pane();
 
         this.setAutoHide(true);
         this.setConsumeAutoHidingEvents(false);
-        this.mainPane.setStyle("-fx-background-color: skyblue; -fx-border-style: dotted; -fx-border-radius: 5; -fx-background-radius: 5;");
+        this.mainPane.setStyle(
+            "-fx-background-color: skyblue; -fx-border-style: dotted; -fx-border-radius: 5; -fx-background-radius: 5;");
         this.arrow.setFill(Color.SKYBLUE);
         this.wrapPane.getChildren().addAll(this.arrow, this.mainPane);
         this.getContent().add(this.wrapPane);
+        this.boarderWidth = boarderWidth;
+        this.gripWidth = gripWidth;
         this.prepareEvents();
     }
 
+    /**
+     * Default constructor with default window borders.
+     */
+    public FloatingWindow() {
+        this(FloatingWindow.DEF_BORDER_WIDTH, FloatingWindow.DEF_GRIP_WIDTH);
+    }
+
+    /**
+     * Gets the width of this floating window boarder (virtual border actually).
+     *
+     * @return  the width of this floating window boarder
+     */
+    public double getBoarderWidth() {
+        return this.boarderWidth;
+    }
+
+    /**
+     * Sets a new window border width for this floating window. The new width will be applied when new content is/are
+     * applied using the 'setContent' method of this floating window.
+     *
+     * @param boarderWidth  the new window border width
+     */
+    public void setBoarderWidth(double boarderWidth) {
+        this.boarderWidth = boarderWidth;
+    }
+
+    /**
+     * Gets the width of this floating window grip (virtual grip actually).
+     *
+     * @return  the width of the window grip
+     */
+    public double getGripWidth() {
+        return this.gripWidth;
+    }
+
+    /**
+     * Sets a new window grip width for this floating window. The new width will be applied when new content is/are
+     * applied using the 'setContent' method of this floating window.
+     *
+     * @param gripWidth the new window grip width
+     */
+    public void setGripWidth(double gripWidth) {
+        this.gripWidth = gripWidth;
+    }
+
+    /**
+     * Sets the new content of this floating window. The old content (if any) will be cleared before adding new content.
+     *
+     * @param newContent    the new content to be added to this floating window
+     */
     public void setContent(Node newContent) {
         this.clearContent();
         if (newContent != null) {
             this.content = newContent;
-            AnchorPane.setTopAnchor(newContent, FloatingWindow.WIN_BORDER);
-            AnchorPane.setRightAnchor(newContent, FloatingWindow.WIN_BORDER);
-            AnchorPane.setBottomAnchor(newContent, FloatingWindow.WIN_BORDER);
-            AnchorPane.setLeftAnchor(newContent, FloatingWindow.WIN_BORDER);
+            AnchorPane.setTopAnchor(newContent, this.gripWidth);
+            AnchorPane.setRightAnchor(newContent, this.boarderWidth);
+            AnchorPane.setBottomAnchor(newContent, this.boarderWidth);
+            AnchorPane.setLeftAnchor(newContent, this.boarderWidth);
             this.mainPane.getChildren().add(newContent);
         }
     }
 
+    /**
+     * Clears the current floating window content (if any).
+     */
     public void clearContent() {
         if (this.content != null) {
             AnchorPane.clearConstraints(this.content);
@@ -111,6 +187,21 @@ public class FloatingWindow extends Popup {
         }
     }
 
+    /**
+     * Shows the floating window at the specified location on the screen. It also allows specifying the pointing arrow
+     * position and the owner Node. The owner Node is important because this floating window will not auto-hide pressing
+     * or clicking on the owner Node, while it will hide when pressing/clicking anywhere else outside this floating
+     * window. The owner Node should NOT be null and must be associated with a 'javafx.stage.Window' on the Scene.
+     *
+     * @param ownerNode     the owner Node of this floating window. It should NOT be null and must be associated with a
+     *                      'javafx.stage.Window' on the Scene
+     * @param windowX       the X position of this floating window in screen coordinates
+     * @param windowY       the Y position of this floating window in screen coordinates
+     * @param windowWidth   the width of this floating window
+     * @param windowHeight  the height of this floating window
+     * @param arrowX        the X position of the head of the arrow
+     * @param arrowY        the Y position of the head of the arrow
+     */
     public void showAt(Node ownerNode, double windowX, double windowY, double windowWidth, double windowHeight, double arrowX, double arrowY) {
         this.lastWidth = windowWidth;
         this.lastHeight = windowHeight;
@@ -121,7 +212,26 @@ public class FloatingWindow extends Popup {
         this.show(ownerNode, newPosition.getX(), newPosition.getY());
     }
 
-    public void showAt(Node ownerNode, double windowWidth, double windowHeight, Node positionRelatedTo, double xShift, double yShift, Node pointAt, Side direction) {
+    /**
+     * Shows the floating window based on a direction related to a specified Node. It also allows specifying the
+     * pointing arrow position based on another/same specified node and also specifying the owner Node. The owner Node
+     * is important because this floating window will not auto-hide pressing or clicking on the owner Node, while it
+     * will hide when pressing/clicking anywhere else outside this floating window. The owner Node should NOT be null
+     * and must be associated with a 'javafx.stage.Window' on the Scene.
+     *
+     * @param ownerNode         the owner Node of this floating window. It should NOT be null and must be associated
+     *                          with a 'javafx.stage.Window' on the Scene
+     * @param windowWidth       the width of this floating window
+     * @param windowHeight      the height of this floating window
+     * @param positionRelatedTo the node that this floating window will be positioned based on
+     * @param xShift            the X shift of this floating window position from the 'positionRelatedTo' node
+     * @param yShift            the Y shift of this floating window position from the 'positionRelatedTo' node
+     * @param pointAt           the node that the arrow will point at
+     * @param direction         the direction where this floating window will appear based on 'positionRelatedTo' node
+     */
+    public void showAt(Node ownerNode, double windowWidth, double windowHeight, Node positionRelatedTo, double xShift,
+                       double yShift, Node pointAt, Side direction) {
+
         double winX, winY, arrX, arrY;
         Bounds relBounds = positionRelatedTo.localToScreen(
                 new BoundingBox(
@@ -163,19 +273,36 @@ public class FloatingWindow extends Popup {
         this.showAt(ownerNode, winX, winY, windowWidth, windowHeight, arrX, arrY);
     }
 
+    /**
+     * A private method used just to organize the handling of events.
+     */
     private void prepareEvents() {
-        this.mainPane.setOnMousePressed(ev -> {
+        this.mainPane.setOnMousePressed(ev -> { // Save mouse's position diff in case a drag event follows
             this.difX = ev.getScreenX() - this.lastX;
             this.difY = ev.getScreenY() - this.lastY;
         });
-        this.mainPane.setOnMouseDragged(ev -> this.updatePositions(new BoundingBox(ev.getScreenX() - this.difX, ev.getScreenY() - this.difY, this.lastWidth, this.lastHeight)));
-        this.getScene().addEventFilter(KeyEvent.KEY_PRESSED, ev -> {
+        this.mainPane.setOnMouseDragged( // Move the floating window when dragged
+            ev -> this.updatePositions(
+                new BoundingBox(
+                    ev.getScreenX() - this.difX,
+                    ev.getScreenY() - this.difY,
+                    this.lastWidth,
+                    this.lastHeight
+                )
+            )
+        );
+        this.getScene().addEventFilter(KeyEvent.KEY_PRESSED, ev -> { // Pass down those events to owner
             if (ev.getCode() == KeyCode.TAB || ev.getCode() == KeyCode.ESCAPE) {
                 this.hide();
                 this.getOwnerNode().fireEvent(ev.copyFor(this.getOwnerNode(), this.getOwnerNode()));
                 ev.consume();
             }
-            if (ev.getCode() == KeyCode.TAB || ev.getCode() == KeyCode.LEFT || ev.getCode() == KeyCode.RIGHT || (ev.getCode() == KeyCode.A && ev.isControlDown())) {
+            if (
+                ev.getCode() == KeyCode.TAB
+                    || ev.getCode() == KeyCode.LEFT
+                    || ev.getCode() == KeyCode.RIGHT
+                    || (ev.getCode() == KeyCode.A && ev.isControlDown())
+            ) {
                 this.lastChain.dispatchEvent(ev.copyFor(this.getOwnerNode(), this.getOwnerNode()));
                 this.lastChain = this.getOwnerNode().buildEventDispatchChain(new SimpleChain());
                 ev.consume();
@@ -183,71 +310,91 @@ public class FloatingWindow extends Popup {
         });
     }
 
+    /**
+     * A private method used to update the position (used by dragged event too).
+     *
+     * @param newBounds new bounds, in screen coordinates, for the inside pane (that is shown as the virtual window)
+     * @return          the position of the inside pane (that is shown as the virtual window)
+     */
     private Point2D updatePositions(Bounds newBounds) {
+        // Those next 4 variables are the maximum possible bounds so that the floating window can contain all
         double newX = Math.min(newBounds.getMinX(), this.lastArrowPoint.getX());
         double newY = Math.min(newBounds.getMinY(), this.lastArrowPoint.getY());
         double newWidth = Math.max(newBounds.getMaxX(), this.lastArrowPoint.getX()) - newX;
         double newHeight = Math.max(newBounds.getMaxY(), this.lastArrowPoint.getY()) - newY;
-        Rectangle2D scrBounds = Screen.getScreensForRectangle(newX, newY, newWidth, newHeight).getFirst().getVisualBounds();
-        double xDif = 0.0, yDif = 0.0;
+        // Working screen visual area
+        Rectangle2D scr = Screen.getScreensForRectangle(newX, newY, newWidth, newHeight).getFirst().getVisualBounds();
+        double xDif = 0.0, yDif = 0.0; // Help to keep floating window inside screen
 
-        if (newWidth > scrBounds.getWidth()) {
-            newWidth = scrBounds.getWidth();
+        if (newWidth > scr.getWidth()) {
+            newWidth = scr.getWidth();
         }
-        if (newHeight > scrBounds.getHeight()) {
-            newHeight = scrBounds.getHeight();
+        if (newHeight > scr.getHeight()) {
+            newHeight = scr.getHeight();
         }
-        if (newX < scrBounds.getMinX()) {
-            xDif = scrBounds.getMinX() - newX;
+        if (newX < scr.getMinX()) {
+            xDif = scr.getMinX() - newX;
             newX += xDif;
         }
-        if (newY < scrBounds.getMinY()) {
-            yDif = scrBounds.getMinY() - newY;
+        if (newY < scr.getMinY()) {
+            yDif = scr.getMinY() - newY;
             newY += yDif;
         }
-        if (newX + newWidth > scrBounds.getMaxX()) {
-            xDif = scrBounds.getMaxX() - newX - newWidth;
+        if (newX + newWidth > scr.getMaxX()) {
+            xDif = scr.getMaxX() - newX - newWidth;
             newX += xDif;
         }
-        if (newY + newHeight > scrBounds.getMaxY()) {
-            yDif = scrBounds.getMaxY() - newY - newHeight;
+        if (newY + newHeight > scr.getMaxY()) {
+            yDif = scr.getMaxY() - newY - newHeight;
             newY += yDif;
         }
 
+        // Update floating window bounds
         this.setX(newX);
         this.setY(newY);
         this.setWidth(newWidth);
         this.setHeight(newHeight);
 
+        // Keep last X and Y for the floating window dragging events
         this.lastX = newBounds.getMinX() + xDif;
         this.lastY = newBounds.getMinY() + yDif;
 
-        newBounds = this.wrapPane.screenToLocal(newBounds);
+        newBounds = this.wrapPane.screenToLocal(newBounds); // Update bounds based on local coordinates
+        // Set inside pane bounds
         this.mainPane.setLayoutX(newBounds.getMinX() + xDif);
         this.mainPane.setLayoutY(newBounds.getMinY() + yDif);
         this.mainPane.setPrefWidth(newBounds.getWidth());
         this.mainPane.setPrefHeight(newBounds.getHeight());
-        this.updateArrow();
+
+        this.updateArrow(); // Update arrow location/direction
         return new Point2D(newX, newY);
     }
 
+    /**
+     * A private method used to update the shape and position of the arrow pointer.
+     */
     private void updateArrow() {
         Point2D arrLocalPoint = this.wrapPane.screenToLocal(this.lastArrowPoint.getX(), this.lastArrowPoint.getY());
         this.arrow.getPoints().clear();
-        this.arrow.getPoints().add(arrLocalPoint.getX());
-        this.arrow.getPoints().add(arrLocalPoint.getY());
+        this.arrow.getPoints().add(arrLocalPoint.getX()); // Set tip of arrow X
+        this.arrow.getPoints().add(arrLocalPoint.getY()); // Set tip of arrow Y
+        // The radius of the imaginary circle that the arrow starts on
         double radiusLen = Math.min(this.mainPane.getPrefWidth(), this.mainPane.getPrefHeight()) / 3.0;
+        // Projection of center line (arrow-tip-center) on X-axis
         double cenLenOnX = this.mainPane.getPrefWidth() / 2.0 + this.mainPane.getLayoutX() - arrLocalPoint.getX();
+        // Projection of center line (arrow-tip-center) on Y-axis
         double cenLenOnY = this.mainPane.getPrefHeight() / 2.0 + this.mainPane.getLayoutY() - arrLocalPoint.getY();
-        double cenLen = Math.sqrt(cenLenOnX * cenLenOnX + cenLenOnY * cenLenOnY);
+        double cenLen = Math.sqrt(cenLenOnX * cenLenOnX + cenLenOnY * cenLenOnY); // Center line length
+        // Tangent line length (arrow-tip-tangentpoint)
         double tanLen = Math.sqrt(cenLen * cenLen - radiusLen * radiusLen);
-        double angle = Math.asin(radiusLen / cenLen);
+        double angle = Math.asin(radiusLen / cenLen); // Angle between cenLen and tanLen
+        // Compliment angle to X-axis (between cenLen and X-axis)
         double complimentAng = Math.atan2(cenLenOnY, cenLenOnX);
-        double thetaPositive = complimentAng + angle;
-        double thetaNegative = complimentAng - angle;
-        this.arrow.getPoints().add(tanLen * Math.cos(thetaPositive) + arrLocalPoint.getX());
-        this.arrow.getPoints().add(tanLen * Math.sin(thetaPositive) + arrLocalPoint.getY());
-        this.arrow.getPoints().add(tanLen * Math.cos(thetaNegative) + arrLocalPoint.getX());
-        this.arrow.getPoints().add(tanLen * Math.sin(thetaNegative) + arrLocalPoint.getY());
+        double thetaPositive = complimentAng + angle; // The angles between X-axis and the positive tangent
+        double thetaNegative = complimentAng - angle; // The angles between X-axis and the negative tangent
+        this.arrow.getPoints().add(tanLen * Math.cos(thetaPositive) + arrLocalPoint.getX()); // Add positive tangent X
+        this.arrow.getPoints().add(tanLen * Math.sin(thetaPositive) + arrLocalPoint.getY()); // Add positive tangent Y
+        this.arrow.getPoints().add(tanLen * Math.cos(thetaNegative) + arrLocalPoint.getX()); // Add negative tangent X
+        this.arrow.getPoints().add(tanLen * Math.sin(thetaNegative) + arrLocalPoint.getY()); // Add negative tangent Y
     }
 }
