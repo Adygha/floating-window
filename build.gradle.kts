@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*********************************************************************************
  * Copyright © 2026 Janty Azmat. All Rights Reserved.
  * --
  * DISCLAIMER:
@@ -14,7 +14,7 @@
  * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- ******************************************************************************/
+ ********************************************************************************/
 
 plugins {
     `java-library`
@@ -59,6 +59,6 @@ tasks {
 }
 
 javafx {
-    version = "25.0.5"
+    version = "25.0.5.1"
     modules = listOf("javafx.controls")
 }
