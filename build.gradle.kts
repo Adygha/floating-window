@@ -23,7 +23,7 @@ plugins {
 }
 
 group = "org.eu.azmat.ezlibs"
-version = "0.0.1"
+version = "0.0.2"
 
 repositories {
     mavenCentral()
@@ -35,17 +35,38 @@ java {
     }
 }
 
-//dependencies {
-//    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-//    testImplementation("org.junit.jupiter:junit-jupiter")
-//    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-//}
+dependencies {
+    compileOnly("org.junit.jupiter:junit-jupiter-api:${project.property("junitVersion")}")
+    compileOnly("org.hamcrest:hamcrest:${project.property("hamcrestVersion")}")
+    compileOnly("org.assertj:assertj-core:${project.property("assertjVersion")}")
+    compileOnly("org.testfx:testfx-core:${project.property("testfxVersion")}")
+    compileOnly("org.testfx:testfx-junit5:${project.property("testfxVersion")}")
 
-//tasks.test {
-//    useJUnitPlatform()
-//}
+    testImplementation(platform("org.junit:junit-bom:${project.property("junitVersion")}"))
+    testImplementation("org.hamcrest:hamcrest:${project.property("hamcrestVersion")}")
+    testImplementation("org.assertj:assertj-core:${project.property("assertjVersion")}")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.testfx:testfx-core:${project.property("testfxVersion")}")
+    testImplementation("org.testfx:testfx-junit5:${project.property("testfxVersion")}")
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
 
 tasks {
+    test {
+        useJUnitPlatform()
+        jvmArgs = listOf(
+            "--enable-native-access=javafx.graphics",
+
+            "--add-exports=javafx.graphics/com.sun.javafx.application=org.testfx",
+            "--add-opens=javafx.graphics/com.sun.javafx.application=org.testfx",
+            "--add-opens=javafx.graphics/com.sun.glass.ui=org.testfx",
+
+            "--add-opens=org.eu.azmat.ezlibs.floatingwindow/org.eu.azmat.ezlibs.floatingwindow=org.testfx.junit5",
+            "--add-opens=org.eu.azmat.ezlibs.floatingwindow/org.eu.azmat.ezlibs.floatingwindow=org.testfx"
+        )
+        testLogging.events("PASSED", "SKIPPED", "FAILED")
+    }
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
     }
