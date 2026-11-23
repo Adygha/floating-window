@@ -16,14 +16,28 @@
  * POSSIBILITY OF SUCH DAMAGE.
  ********************************************************************************/
 
+val projGroup = providers.gradleProperty("projGroup").get()
+val projVersion = providers.gradleProperty("projVersion").get()
+
+val javaLanguageVersion = providers.gradleProperty("javaLanguageVersion").get()
+val javaFxVersion = providers.gradleProperty("javaFxVersion").get()
+
+val junitVersion = providers.gradleProperty("junitVersion").get()
+val testfxVersion = providers.gradleProperty("testfxVersion").get()
+val hamcrestVersion = providers.gradleProperty("hamcrestVersion").get()
+val assertjVersion = providers.gradleProperty("assertjVersion").get()
+val monocleVersion = providers.gradleProperty("monocleVersion").get()
+
+val isHeadlessTest = providers.gradleProperty("isHeadlessTest").get().toBooleanStrict()
+
 plugins {
     `java-library`
-    id("org.javamodularity.moduleplugin") version "2.1.0"
-    id("org.openjfx.javafxplugin") version "0.1.0"
+    id("org.javamodularity.moduleplugin")
+    id("org.openjfx.javafxplugin")
 }
 
-group = "org.eu.azmat.ezlibs"
-version = "0.0.2"
+group = projGroup
+version = projVersion
 
 repositories {
     mavenCentral()
@@ -31,23 +45,24 @@ repositories {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
     }
 }
 
 dependencies {
-    compileOnly("org.junit.jupiter:junit-jupiter-api:${project.property("junitVersion")}")
-    compileOnly("org.hamcrest:hamcrest:${project.property("hamcrestVersion")}")
-    compileOnly("org.assertj:assertj-core:${project.property("assertjVersion")}")
-    compileOnly("org.testfx:testfx-core:${project.property("testfxVersion")}")
-    compileOnly("org.testfx:testfx-junit5:${project.property("testfxVersion")}")
+    compileOnly("org.junit.jupiter:junit-jupiter-api:$junitVersion")
+    compileOnly("org.hamcrest:hamcrest:$hamcrestVersion")
+    compileOnly("org.assertj:assertj-core:$assertjVersion")
+    compileOnly("org.testfx:testfx-core:$testfxVersion")
+    compileOnly("org.testfx:testfx-junit5:$testfxVersion")
 
-    testImplementation(platform("org.junit:junit-bom:${project.property("junitVersion")}"))
-    testImplementation("org.hamcrest:hamcrest:${project.property("hamcrestVersion")}")
-    testImplementation("org.assertj:assertj-core:${project.property("assertjVersion")}")
+    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
+    testImplementation("org.hamcrest:hamcrest:$hamcrestVersion")
+    testImplementation("org.assertj:assertj-core:$assertjVersion")
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("org.testfx:testfx-core:${project.property("testfxVersion")}")
-    testImplementation("org.testfx:testfx-junit5:${project.property("testfxVersion")}")
+    testImplementation("org.testfx:testfx-core:$testfxVersion")
+    testImplementation("org.testfx:testfx-junit5:$testfxVersion")
+    testImplementation("org.testfx:openjfx-monocle:$monocleVersion")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -59,13 +74,23 @@ tasks {
             "--enable-native-access=javafx.graphics",
 
             "--add-exports=javafx.graphics/com.sun.javafx.application=org.testfx",
-            "--add-opens=javafx.graphics/com.sun.javafx.application=org.testfx",
-            "--add-opens=javafx.graphics/com.sun.glass.ui=org.testfx",
+            "--add-exports=javafx.graphics/com.sun.glass.ui=org.testfx.monocle",
+            "--add-exports=javafx.graphics/com.sun.javafx.util=org.testfx.monocle",
+            "--add-exports=javafx.base/com.sun.javafx.logging=org.testfx.monocle",
 
+            "--add-opens=javafx.graphics/com.sun.javafx.application=org.testfx",
             "--add-opens=org.eu.azmat.ezlibs.floatingwindow/org.eu.azmat.ezlibs.floatingwindow=org.testfx.junit5",
-            "--add-opens=org.eu.azmat.ezlibs.floatingwindow/org.eu.azmat.ezlibs.floatingwindow=org.testfx"
+            "--add-opens=org.eu.azmat.ezlibs.floatingwindow/org.eu.azmat.ezlibs.floatingwindow=org.testfx",
+            "--add-opens=javafx.graphics/com.sun.glass.ui=org.testfx"
         )
         testLogging.events("PASSED", "SKIPPED", "FAILED")
+        if (isHeadlessTest) {
+            systemProperty("testfx.robot", "glass")
+            systemProperty("testfx.headless", true)
+            systemProperty("prism.order", "sw")
+            systemProperty("prism.text", "t2k")
+            systemProperty("java.awt.headless", true)
+        }
     }
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
@@ -75,11 +100,11 @@ tasks {
     }
     jar {
         manifest.attributes["Implementation-Title"] = "Floating Window Library"
-        manifest.attributes["Implementation-Version"] = version
+        manifest.attributes["Implementation-Version"] = projVersion
     }
 }
 
 javafx {
-    version = "25.0.5.1"
+    version = javaFxVersion
     modules = listOf("javafx.controls")
 }
