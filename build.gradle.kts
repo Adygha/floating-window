@@ -32,6 +32,7 @@ val isHeadlessTest = providers.gradleProperty("isHeadlessTest").get().toBooleanS
 
 plugins {
     `java-library`
+    `maven-publish`
     id("org.javamodularity.moduleplugin")
     id("org.openjfx.javafxplugin")
 }
@@ -96,15 +97,23 @@ tasks {
         options.encoding = "UTF-8"
     }
     compileJava {
-        options.javaModuleVersion = provider { version as String }
+        options.javaModuleVersion = provider { version.toString() }
     }
     jar {
         manifest.attributes["Implementation-Title"] = "Floating Window Library"
         manifest.attributes["Implementation-Version"] = projVersion
+    }
+    processResources {
+        exclude("**/.gitkeep")
     }
 }
 
 javafx {
     version = javaFxVersion
     modules = listOf("javafx.controls")
+}
+
+publishing {
+    publications.create<MavenPublication>("floating-window-lib").from(components["java"])
+    repositories.mavenLocal()
 }
