@@ -18,6 +18,7 @@
 
 plugins {
     `java-library`
+    `maven-publish`
     id("org.javamodularity.moduleplugin") version "2.1.0"
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
@@ -35,16 +36,6 @@ java {
     }
 }
 
-//dependencies {
-//    testImplementation(platform("org.junit:junit-bom:6.0.0"))
-//    testImplementation("org.junit.jupiter:junit-jupiter")
-//    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-//}
-
-//tasks.test {
-//    useJUnitPlatform()
-//}
-
 tasks {
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
@@ -56,9 +47,17 @@ tasks {
         manifest.attributes["Implementation-Title"] = "Floating Window Library"
         manifest.attributes["Implementation-Version"] = version
     }
+    processResources {
+        exclude("**/.gitkeep")
+    }
 }
 
 javafx {
     version = "25.0.5.1"
     modules = listOf("javafx.controls")
+}
+
+publishing {
+    publications.create<MavenPublication>("floating-window-lib").from(components["java"])
+    repositories.mavenLocal()
 }
