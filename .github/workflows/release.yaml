@@ -56,6 +56,6 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
           gh release create "$TAG" build/libs/*.jar --title "$TAG" --generate-notes $PRERELEASE_FLAG
-      
+
       - name: Job Is Done
         run: echo 'Job build-test-release is DONE.'
