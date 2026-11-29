@@ -52,14 +52,14 @@ class FloatingWindowTest {
 
     @Test
     @Order(1)
-    void FloatingWindow_ByDefault_ShouldNotShow() {
+    void floatingWindow_ByDefault_ShouldNotShow() {
 //        FxAssert.verifyThat(floatingWindow, WindowMatchers.isNotShowing());
         Assertions.assertThat(floatingWindow).isNotShowing();
     }
 
     @Test
     @Order(2)
-    void FloatingWindow_ByAfterClick_ShouldShow(FxRobot robot) {
+    void floatingWindow_ByAfterClick_ShouldShow(FxRobot robot) {
         robot.clickOn('#' + FloatingWindowTest.SHOW_BUTTON_ID);
 //        FxAssert.verifyThat(floatingWindow, WindowMatchers.isShowing());
         Assertions.assertThat(floatingWindow).isShowing();

@@ -48,6 +48,7 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
     }
+    withJavadocJar()
 }
 
 dependencies {
@@ -99,7 +100,7 @@ tasks {
     compileJava {
         options.javaModuleVersion = provider { version.toString() }
     }
-    jar {
+    withType<Jar>().configureEach {
         manifest.attributes["Implementation-Title"] = "Floating Window Library"
         manifest.attributes["Implementation-Version"] = projVersion
     }
