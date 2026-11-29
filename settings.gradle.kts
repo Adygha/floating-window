@@ -17,3 +17,12 @@
  ********************************************************************************/
 
 rootProject.name = "floating-window"
+
+pluginManagement {
+    val modulePluginVersion = providers.gradleProperty("modulePluginVersion").get()
+    val javaFxPluginVersion = providers.gradleProperty("javaFxPluginVersion").get()
+    plugins {
+        id("org.javamodularity.moduleplugin").version(modulePluginVersion)
+        id("org.openjfx.javafxplugin").version(javaFxPluginVersion)
+    }
+}
