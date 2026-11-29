@@ -1,0 +1,57 @@
+name: Build On Push And Pull-Request
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Give Execute Permission To GradleW
+        run: chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          add-job-summary-as-pr-comment: 'always'
+
+      - name: Test And Build
+        run: ./gradlew build
+
+      - name: Upload Reports
+        uses: actions/upload-artifact@v7
+        id: artifact-upload-step
+        if: always()
+        with:
+          name: reports
+          path: build/reports/
+          compression-level: 9
+
+      - name: Output artifact ID
+        run: echo 'Artifact ID is ${{ steps.artifact-upload-step.outputs.artifact-id }}'
+
+      - name: Job Is Done
+        run: echo 'Job build-test is DONE.'
