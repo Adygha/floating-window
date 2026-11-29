@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*********************************************************************************
  * Copyright © 2026 Janty Azmat. All Rights Reserved.
  * --
  * DISCLAIMER:
@@ -14,7 +14,7 @@
  * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- ******************************************************************************/
+ ********************************************************************************/
 
 package org.eu.azmat.ezlibs.floatingwindow;
 
@@ -22,24 +22,27 @@ import javafx.event.Event;
 import javafx.event.EventDispatchChain;
 import javafx.event.EventDispatcher;
 import javafx.geometry.*;
+import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Polygon;
-import javafx.stage.Popup;
+import javafx.stage.PopupWindow;
 import javafx.stage.Screen;
 
+import java.net.URL;
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.MissingResourceException;
 
 /**
  * A class that represents a floating window that has an indication arrow, and can be dismissed using Esc or by pressing
  * or clicking outside it.
  */
-public class FloatingWindow extends Popup {
+public class FloatingWindow extends PopupWindow {
 
     /**
      * Used to initiate a node's EventDispatchChain.
@@ -79,11 +82,12 @@ public class FloatingWindow extends Popup {
         }
     }
 
+    private static final String CSS_RESOURCE = "floating-window.css";
     private static final double DEF_BORDER_WIDTH = 4.0; // The default width of the window borders
     private static final double DEF_GRIP_WIDTH = 30.0; // The default width the upper window border (used as a grip)
     private final AnchorPane mainPane; // The Pane that will hold the future content of the window
     private final Polygon arrow; // The Polygon that will form the arrow that point from the window towards a Node
-    private final Pane wrapPane; // The actual wrapping pane that wraps both the content and the arrow
+    private final Parent root; // The actual wrapping pane that wraps both the content and the arrow
     private Node content; // The reference for the (changeable) window content
     private Point2D lastArrowPoint;
     private double lastWidth, lastHeight, lastX, lastY, difX, difY;
@@ -100,15 +104,23 @@ public class FloatingWindow extends Popup {
     public FloatingWindow(double boarderWidth, double gripWidth) {
         this.mainPane = new AnchorPane();
         this.arrow = new Polygon();
-        this.wrapPane = new Pane();
+        this.root = this.getScene().getRoot();
 
         this.setAutoHide(true);
         this.setConsumeAutoHidingEvents(false);
-        this.mainPane.setStyle(
-            "-fx-background-color: skyblue; -fx-border-style: dotted; -fx-border-radius: 5; -fx-background-radius: 5;");
-        this.arrow.setFill(Color.SKYBLUE);
-        this.wrapPane.getChildren().addAll(this.arrow, this.mainPane);
-        this.getContent().add(this.wrapPane);
+        URL cssFile = this.getClass().getResource(FloatingWindow.CSS_RESOURCE);
+        if (cssFile == null) {
+            throw new MissingResourceException("Missing '" + FloatingWindow.CSS_RESOURCE + "' resource.",
+                this.getClass().getName(), FloatingWindow.CSS_RESOURCE);
+        }
+        this.root.getStylesheets().add(cssFile.toExternalForm());
+        this.mainPane.getStyleClass().add("wrap-pane");
+        this.arrow.getStyleClass().add("arrow-poly");
+        switch (this.root) {
+            case Group groupRoot -> groupRoot.getChildren().addAll(this.arrow, this.mainPane);
+            case Pane paneRoot -> paneRoot.getChildren().addAll(this.arrow, this.mainPane);
+            default -> throw new IllegalStateException("The content of the FloatingWindow can't be accessed");
+        }
         this.boarderWidth = boarderWidth;
         this.gripWidth = gripWidth;
         this.prepareEvents();
@@ -160,19 +172,28 @@ public class FloatingWindow extends Popup {
     }
 
     /**
+     * Gets the current single content of this floating window.
+     *
+     * @return  the content node of this floating window or null if no content.
+     */
+    public Node getContent() {
+        return this.content;
+    }
+
+    /**
      * Sets the new content of this floating window. The old content (if any) will be cleared before adding new content.
      *
-     * @param newContent    the new content to be added to this floating window
+     * @param content   the new content to be added to this floating window
      */
-    public void setContent(Node newContent) {
+    public void setContent(Node content) {
         this.clearContent();
-        if (newContent != null) {
-            this.content = newContent;
-            AnchorPane.setTopAnchor(newContent, this.gripWidth);
-            AnchorPane.setRightAnchor(newContent, this.boarderWidth);
-            AnchorPane.setBottomAnchor(newContent, this.boarderWidth);
-            AnchorPane.setLeftAnchor(newContent, this.boarderWidth);
-            this.mainPane.getChildren().add(newContent);
+        if (content != null) {
+            this.content = content;
+            AnchorPane.setTopAnchor(content, this.gripWidth);
+            AnchorPane.setRightAnchor(content, this.boarderWidth);
+            AnchorPane.setBottomAnchor(content, this.boarderWidth);
+            AnchorPane.setLeftAnchor(content, this.boarderWidth);
+            this.mainPane.getChildren().add(content);
         }
     }
 
@@ -361,7 +382,7 @@ public class FloatingWindow extends Popup {
         this.lastX = newBounds.getMinX() + xDif;
         this.lastY = newBounds.getMinY() + yDif;
 
-        newBounds = this.wrapPane.screenToLocal(newBounds); // Update bounds based on local coordinates
+        newBounds = this.root.screenToLocal(newBounds); // Update bounds based on local coordinates
         // Set inside pane bounds
         this.mainPane.setLayoutX(newBounds.getMinX() + xDif);
         this.mainPane.setLayoutY(newBounds.getMinY() + yDif);
@@ -376,7 +397,7 @@ public class FloatingWindow extends Popup {
      * A private method used to update the shape and position of the arrow pointer.
      */
     private void updateArrow() {
-        Point2D arrLocalPoint = this.wrapPane.screenToLocal(this.lastArrowPoint.getX(), this.lastArrowPoint.getY());
+        Point2D arrLocalPoint = this.root.screenToLocal(this.lastArrowPoint.getX(), this.lastArrowPoint.getY());
         this.arrow.getPoints().clear();
         this.arrow.getPoints().add(arrLocalPoint.getX()); // Set tip of arrow X
         this.arrow.getPoints().add(arrLocalPoint.getY()); // Set tip of arrow Y

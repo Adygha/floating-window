@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*********************************************************************************
  * Copyright © 2026 Janty Azmat. All Rights Reserved.
  * --
  * DISCLAIMER:
@@ -14,6 +14,15 @@
  * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- ******************************************************************************/
+ ********************************************************************************/
 
 rootProject.name = "floating-window"
+
+pluginManagement {
+    val modulePluginVersion = providers.gradleProperty("modulePluginVersion").get()
+    val javaFxPluginVersion = providers.gradleProperty("javaFxPluginVersion").get()
+    plugins {
+        id("org.javamodularity.moduleplugin").version(modulePluginVersion)
+        id("org.openjfx.javafxplugin").version(javaFxPluginVersion)
+    }
+}
