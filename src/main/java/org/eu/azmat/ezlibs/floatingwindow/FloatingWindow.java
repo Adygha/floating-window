@@ -84,27 +84,27 @@ public class FloatingWindow extends PopupWindow {
 
     private static final String CSS_RESOURCE = "floating-window.css";
     private static final double DEF_BORDER_WIDTH = 4.0; // The default width of the window borders
-    private static final double DEF_GRIP_WIDTH = 30.0; // The default width the upper window border (used as a grip)
-    private final AnchorPane mainPane; // The Pane that will hold the future content of the window
-    private final Polygon arrow; // The Polygon that will form the arrow that point from the window towards a Node
+    private static final double DEF_GRIP_HEIGHT = 30.0; // The default height the upper window border (used as a grip)
     private final Parent root; // The actual wrapping pane that wraps both the content and the arrow
+    private final AnchorPane mainPane; // The Pane that will hold the future content of the window
+    private final Polygon arrowPolygon; // The Polygon that will form the arrow to point from the window towards a Node
     private Node content; // The reference for the (changeable) window content
     private Point2D lastArrowPoint;
     private double lastWidth, lastHeight, lastX, lastY, difX, difY;
     private EventDispatchChain lastChain;
     private double boarderWidth; // The width of the window borders
-    private double gripWidth; // The width the upper window border (used as a grip)
+    private double gripHeight; // The height the upper window border (used as a grip)
 
     /**
-     * A constructor that specifies the window boarders' width.
+     * A constructor that specifies the window boarders' width and grip height.
      *
      * @param boarderWidth  specifies the left, bottom, and right window borders' width.
-     * @param gripWidth     specifies the top/grip window boarder width.
+     * @param gripHeight     specifies the top/grip window boarder height.
      */
-    public FloatingWindow(double boarderWidth, double gripWidth) {
-        this.mainPane = new AnchorPane();
-        this.arrow = new Polygon();
+    public FloatingWindow(double boarderWidth, double gripHeight) {
         this.root = this.getScene().getRoot();
+        this.mainPane = new AnchorPane();
+        this.arrowPolygon = new Polygon();
 
         this.setAutoHide(true);
         this.setConsumeAutoHidingEvents(false);
@@ -115,14 +115,14 @@ public class FloatingWindow extends PopupWindow {
         }
         this.root.getStylesheets().add(cssFile.toExternalForm());
         this.mainPane.getStyleClass().add("wrap-pane");
-        this.arrow.getStyleClass().add("arrow-poly");
+        this.arrowPolygon.getStyleClass().add("arrow-poly");
         switch (this.root) {
-            case Group groupRoot -> groupRoot.getChildren().addAll(this.arrow, this.mainPane);
-            case Pane paneRoot -> paneRoot.getChildren().addAll(this.arrow, this.mainPane);
+            case Group groupRoot -> groupRoot.getChildren().addAll(this.arrowPolygon, this.mainPane);
+            case Pane paneRoot -> paneRoot.getChildren().addAll(this.arrowPolygon, this.mainPane);
             default -> throw new IllegalStateException("The content of the FloatingWindow can't be accessed");
         }
         this.boarderWidth = boarderWidth;
-        this.gripWidth = gripWidth;
+        this.gripHeight = gripHeight;
         this.prepareEvents();
     }
 
@@ -130,7 +130,34 @@ public class FloatingWindow extends PopupWindow {
      * Default constructor with default window borders.
      */
     public FloatingWindow() {
-        this(FloatingWindow.DEF_BORDER_WIDTH, FloatingWindow.DEF_GRIP_WIDTH);
+        this(FloatingWindow.DEF_BORDER_WIDTH, FloatingWindow.DEF_GRIP_HEIGHT);
+    }
+
+    /**
+     * Gets the root parent for this floating window (exposed mainly for CSS styling).
+     *
+     * @return  the root parent for this floating window
+     */
+    public Parent getRoot() {
+        return this.root;
+    }
+
+    /**
+     * Gets the main Pane (AnchorPane) that the floating window's content will live in (exposed mainly for CSS styling).
+     *
+     * @return  the main Pane (AnchorPane) that the floating window's content will live in
+     */
+    public AnchorPane getMainPane() {
+        return this.mainPane;
+    }
+
+    /**
+     * Gets the arrow Polygon that shapes the floating window's pointing arrow (exposed mainly for CSS styling).
+     *
+     * @return  the arrow Polygon that shapes the floating window's pointing arrow
+     */
+    public Polygon getArrowPolygon() {
+        return arrowPolygon;
     }
 
     /**
@@ -143,32 +170,40 @@ public class FloatingWindow extends PopupWindow {
     }
 
     /**
-     * Sets a new window border width for this floating window. The new width will be applied when new content is/are
-     * applied using the 'setContent' method of this floating window.
+     * Sets a new window border width for this floating window. It might be preferred to set this property while the
+     * floating window is not showing, but it works while it's showing anyway.
      *
      * @param boarderWidth  the new window border width
      */
     public void setBoarderWidth(double boarderWidth) {
         this.boarderWidth = boarderWidth;
+        if (this.content != null) {
+            AnchorPane.setRightAnchor(this.content, this.boarderWidth);
+            AnchorPane.setBottomAnchor(this.content, this.boarderWidth);
+            AnchorPane.setLeftAnchor(this.content, this.boarderWidth);
+        }
     }
 
     /**
-     * Gets the width of this floating window grip (virtual grip actually).
+     * Gets the height of this floating window grip (virtual grip actually).
      *
-     * @return  the width of the window grip
+     * @return  the height of the window grip
      */
-    public double getGripWidth() {
-        return this.gripWidth;
+    public double getGripHeight() {
+        return this.gripHeight;
     }
 
     /**
-     * Sets a new window grip width for this floating window. The new width will be applied when new content is/are
-     * applied using the 'setContent' method of this floating window.
+     * Sets a new window grip height for this floating window. It might be preferred to set this property while the
+     * floating window is not showing, but it works while it's showing anyway.
      *
-     * @param gripWidth the new window grip width
+     * @param gripHeight the new window grip height
      */
-    public void setGripWidth(double gripWidth) {
-        this.gripWidth = gripWidth;
+    public void setGripHeight(double gripHeight) {
+        this.gripHeight = gripHeight;
+        if (this.content != null) {
+            AnchorPane.setTopAnchor(this.content, this.gripHeight);
+        }
     }
 
     /**
@@ -182,6 +217,8 @@ public class FloatingWindow extends PopupWindow {
 
     /**
      * Sets the new content of this floating window. The old content (if any) will be cleared before adding new content.
+     * It is better to call this method while the floating window is not showing; especially when the calling thread is
+     * not a JavaFX Thread (like a test thread).
      *
      * @param content   the new content to be added to this floating window
      */
@@ -189,7 +226,7 @@ public class FloatingWindow extends PopupWindow {
         this.clearContent();
         if (content != null) {
             this.content = content;
-            AnchorPane.setTopAnchor(content, this.gripWidth);
+            AnchorPane.setTopAnchor(content, this.gripHeight);
             AnchorPane.setRightAnchor(content, this.boarderWidth);
             AnchorPane.setBottomAnchor(content, this.boarderWidth);
             AnchorPane.setLeftAnchor(content, this.boarderWidth);
@@ -398,9 +435,9 @@ public class FloatingWindow extends PopupWindow {
      */
     private void updateArrow() {
         Point2D arrLocalPoint = this.root.screenToLocal(this.lastArrowPoint.getX(), this.lastArrowPoint.getY());
-        this.arrow.getPoints().clear();
-        this.arrow.getPoints().add(arrLocalPoint.getX()); // Set tip of arrow X
-        this.arrow.getPoints().add(arrLocalPoint.getY()); // Set tip of arrow Y
+        this.arrowPolygon.getPoints().clear();
+        this.arrowPolygon.getPoints().add(arrLocalPoint.getX()); // Set tip of arrow X
+        this.arrowPolygon.getPoints().add(arrLocalPoint.getY()); // Set tip of arrow Y
         // The radius of the imaginary circle that the arrow starts on
         double radiusLen = Math.min(this.mainPane.getPrefWidth(), this.mainPane.getPrefHeight()) / 3.0;
         // Projection of center line (arrow-tip-center) on X-axis
@@ -415,9 +452,13 @@ public class FloatingWindow extends PopupWindow {
         double complimentAng = Math.atan2(cenLenOnY, cenLenOnX);
         double thetaPositive = complimentAng + angle; // The angles between X-axis and the positive tangent
         double thetaNegative = complimentAng - angle; // The angles between X-axis and the negative tangent
-        this.arrow.getPoints().add(tanLen * Math.cos(thetaPositive) + arrLocalPoint.getX()); // Add positive tangent X
-        this.arrow.getPoints().add(tanLen * Math.sin(thetaPositive) + arrLocalPoint.getY()); // Add positive tangent Y
-        this.arrow.getPoints().add(tanLen * Math.cos(thetaNegative) + arrLocalPoint.getX()); // Add negative tangent X
-        this.arrow.getPoints().add(tanLen * Math.sin(thetaNegative) + arrLocalPoint.getY()); // Add negative tangent Y
+        // Add positive tangent X
+        this.arrowPolygon.getPoints().add(tanLen * Math.cos(thetaPositive) + arrLocalPoint.getX());
+        // Add positive tangent Y
+        this.arrowPolygon.getPoints().add(tanLen * Math.sin(thetaPositive) + arrLocalPoint.getY());
+        // Add negative tangent X
+        this.arrowPolygon.getPoints().add(tanLen * Math.cos(thetaNegative) + arrLocalPoint.getX());
+        // Add negative tangent Y
+        this.arrowPolygon.getPoints().add(tanLen * Math.sin(thetaNegative) + arrLocalPoint.getY());
     }
 }
