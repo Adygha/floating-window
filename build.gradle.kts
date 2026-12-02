@@ -104,9 +104,6 @@ tasks {
         manifest.attributes["Implementation-Title"] = "Floating Window Library"
         manifest.attributes["Implementation-Version"] = projVersion
     }
-    processResources {
-        exclude("**/.gitkeep")
-    }
 }
 
 javafx {
