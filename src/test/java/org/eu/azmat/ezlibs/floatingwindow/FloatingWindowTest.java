@@ -1,6 +1,6 @@
 /*********************************************************************************
  * Copyright © 2026 Janty Azmat. All Rights Reserved.
- * --
+ * -
  * DISCLAIMER:
  * THIS DISCLAIMER IS NOT A LICENSE AND DOES NOT GRANT ANY RIGHTS OR PERMISSIONS.
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
@@ -18,7 +18,6 @@
 
 package org.eu.azmat.ezlibs.floatingwindow;
 
-import javafx.geometry.Side;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -48,7 +47,6 @@ import java.util.MissingResourceException;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class FloatingWindowTest {
     private static final String RED_CSS_RESOURCE = "red-floating-window.css";
-//    private static final String SHOW_BUTTON_ID = "showFloatingWindowButton";
     private static final double BOARDER_THICKNESS = 1.0;
     private static final double DEF_BORDER_WIDTH = 4.0;
     private static final double DEF_GRIP_WIDTH = 30.0;
@@ -60,9 +58,7 @@ class FloatingWindowTest {
         this.button = new Button("Show Floating Window");
         floatingWindow = new FloatingWindow();
 
-//        this.button.setId(FloatingWindowTest.SHOW_BUTTON_ID);
-        this.button.setOnAction(_ -> floatingWindow.showAt(
-            this.button, 400.0, 220.0, this.button, 20.0, -40.0, this.button, Side.TOP));
+        this.button.setOnAction(_ -> floatingWindow.showAt(this.button, 400.0, 220.0, 40.0, true));
         stage.setAlwaysOnTop(true);
         stage.setScene(new Scene(new StackPane(this.button), 300.0, 200.0));
         stage.show();

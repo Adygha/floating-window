@@ -1,6 +1,6 @@
 /*********************************************************************************
  * Copyright © 2026 Janty Azmat. All Rights Reserved.
- * --
+ * -
  * DISCLAIMER:
  * THIS DISCLAIMER IS NOT A LICENSE AND DOES NOT GRANT ANY RIGHTS OR PERMISSIONS.
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
@@ -136,7 +136,7 @@ public class FloatingWindow extends PopupWindow {
     /**
      * Gets the root parent for this floating window (exposed mainly for CSS styling).
      *
-     * @return  the root parent for this floating window
+     * @return  the root parent for this floating window.
      */
     public Parent getRoot() {
         return this.root;
@@ -145,7 +145,7 @@ public class FloatingWindow extends PopupWindow {
     /**
      * Gets the main Pane (AnchorPane) that the floating window's content will live in (exposed mainly for CSS styling).
      *
-     * @return  the main Pane (AnchorPane) that the floating window's content will live in
+     * @return  the main Pane (AnchorPane) that the floating window's content will live in.
      */
     public AnchorPane getMainPane() {
         return this.mainPane;
@@ -154,7 +154,7 @@ public class FloatingWindow extends PopupWindow {
     /**
      * Gets the arrow Polygon that shapes the floating window's pointing arrow (exposed mainly for CSS styling).
      *
-     * @return  the arrow Polygon that shapes the floating window's pointing arrow
+     * @return  the arrow Polygon that shapes the floating window's pointing arrow.
      */
     public Polygon getArrowPolygon() {
         return arrowPolygon;
@@ -163,7 +163,7 @@ public class FloatingWindow extends PopupWindow {
     /**
      * Gets the width of this floating window boarder (virtual border actually).
      *
-     * @return  the width of this floating window boarder
+     * @return  the width of this floating window boarder.
      */
     public double getBoarderWidth() {
         return this.boarderWidth;
@@ -173,7 +173,7 @@ public class FloatingWindow extends PopupWindow {
      * Sets a new window border width for this floating window. It might be preferred to set this property while the
      * floating window is not showing, but it works while it's showing anyway.
      *
-     * @param boarderWidth  the new window border width
+     * @param boarderWidth  the new window border width.
      */
     public void setBoarderWidth(double boarderWidth) {
         this.boarderWidth = boarderWidth;
@@ -197,7 +197,7 @@ public class FloatingWindow extends PopupWindow {
      * Sets a new window grip height for this floating window. It might be preferred to set this property while the
      * floating window is not showing, but it works while it's showing anyway.
      *
-     * @param gripHeight the new window grip height
+     * @param gripHeight the new window grip height.
      */
     public void setGripHeight(double gripHeight) {
         this.gripHeight = gripHeight;
@@ -220,7 +220,7 @@ public class FloatingWindow extends PopupWindow {
      * It is better to call this method while the floating window is not showing; especially when the calling thread is
      * not a JavaFX Thread (like a test thread).
      *
-     * @param content   the new content to be added to this floating window
+     * @param content   the new content to be added to this floating window.
      */
     public void setContent(Node content) {
         this.clearContent();
@@ -251,21 +251,21 @@ public class FloatingWindow extends PopupWindow {
      * or clicking on the owner Node, while it will hide when pressing/clicking anywhere else outside this floating
      * window. The owner Node should NOT be null and must be associated with a 'javafx.stage.Window' on the Scene.
      *
-     * @param ownerNode     the owner Node of this floating window. It should NOT be null and must be associated with a
-     *                      'javafx.stage.Window' on the Scene
-     * @param windowX       the X position of this floating window in screen coordinates
-     * @param windowY       the Y position of this floating window in screen coordinates
-     * @param windowWidth   the width of this floating window
-     * @param windowHeight  the height of this floating window
-     * @param arrowX        the X position of the head of the arrow
-     * @param arrowY        the Y position of the head of the arrow
+     * @param ownerNode the owner Node of this floating window. It should NOT be null and must be associated with a
+     *                  'javafx.stage.Window' on the Scene.
+     * @param windowX   the X position of this floating window in screen coordinates.
+     * @param windowY   the Y position of this floating window in screen coordinates.
+     * @param width     the width of this floating window.
+     * @param height    the height of this floating window.
+     * @param arrowX    the X position of the head of the arrow.
+     * @param arrowY    the Y position of the head of the arrow.
      */
-    public void showAt(Node ownerNode, double windowX, double windowY, double windowWidth, double windowHeight,
-                       double arrowX, double arrowY) {
+    public void showAt(
+            Node ownerNode, double windowX, double windowY, double width, double height, double arrowX, double arrowY) {
 
-        this.lastWidth = windowWidth;
-        this.lastHeight = windowHeight;
-        Bounds winBounds = new BoundingBox(windowX, windowY, windowWidth, windowHeight);
+        this.lastWidth = width;
+        this.lastHeight = height;
+        Bounds winBounds = new BoundingBox(windowX, windowY, width, height);
         this.lastArrowPoint = new Point2D(arrowX, arrowY);
         Point2D newPosition = this.updatePositions(winBounds);
         this.lastChain = ownerNode.buildEventDispatchChain(new SimpleChain());
@@ -280,16 +280,16 @@ public class FloatingWindow extends PopupWindow {
      * and must be associated with a 'javafx.stage.Window' on the Scene.
      *
      * @param ownerNode         the owner Node of this floating window. It should NOT be null and must be associated
-     *                          with a 'javafx.stage.Window' on the Scene
-     * @param windowWidth       the width of this floating window
-     * @param windowHeight      the height of this floating window
-     * @param positionRelatedTo the node that this floating window will be positioned based on
-     * @param xShift            the X shift of this floating window position from the 'positionRelatedTo' node
-     * @param yShift            the Y shift of this floating window position from the 'positionRelatedTo' node
-     * @param pointAt           the node that the arrow will point at
-     * @param direction         the direction where this floating window will appear based on 'positionRelatedTo' node
+     *                          with a 'javafx.stage.Window' on the Scene.
+     * @param width       the width of this floating window.
+     * @param height      the height of this floating window.
+     * @param positionRelatedTo the node that this floating window will be positioned based on.
+     * @param xShift            the X shift of this floating window position from the 'positionRelatedTo' node.
+     * @param yShift            the Y shift of this floating window position from the 'positionRelatedTo' node.
+     * @param pointAt           the node that the arrow will point at.
+     * @param direction         the direction where this floating window will appear based on 'positionRelatedTo' node.
      */
-    public void showAt(Node ownerNode, double windowWidth, double windowHeight, Node positionRelatedTo, double xShift,
+    public void showAt(Node ownerNode, double width, double height, Node positionRelatedTo, double xShift,
                        double yShift, Node pointAt, Side direction) {
 
         double winX, winY, arrX, arrY;
@@ -307,12 +307,12 @@ public class FloatingWindow extends PopupWindow {
         switch (direction) {
             case TOP -> {
                 winX = relBounds.getMinX();
-                winY = relBounds.getMinY() - windowHeight;
+                winY = relBounds.getMinY() - height;
                 arrX = atBounds.getWidth() / 2.0 + atBounds.getMinX();
                 arrY = atBounds.getMinY();
             }
             case LEFT -> {
-                winX = relBounds.getMinX() - windowWidth;
+                winX = relBounds.getMinX() - width;
                 winY = relBounds.getMinY();
                 arrX = atBounds.getMinX();
                 arrY = atBounds.getHeight() / 2.0 + atBounds.getMinY();
@@ -330,7 +330,59 @@ public class FloatingWindow extends PopupWindow {
                 arrY = atBounds.getHeight() / 2.0 + atBounds.getMinY();
             }
         }
-        this.showAt(ownerNode, winX, winY, windowWidth, windowHeight, arrX, arrY);
+        this.showAt(ownerNode, winX, winY, width, height, arrX, arrY);
+    }
+
+    /**
+     * Shows the floating window based on a direction related to owner-node while pointing to another node (can be same
+     * as owner-node). The owner Node is important because this floating window will not auto-hide pressing or clicking
+     * on the owner Node, while it will hide when pressing/clicking anywhere else outside this floating window. The
+     * owner Node should NOT be null and must be associated with a 'javafx.stage.Window' on the Scene.
+     * @param ownerNode the owner Node of this floating window. It should NOT be null and must be associated with
+     *                  a 'javafx.stage.Window' on the Scene.
+     * @param pointAt   the node that the arrow will point at.
+     * @param width     the width of this floating window.
+     * @param height    the height of this floating window.
+     * @param shift     the X and Y shift of the floating window position from the owner-node.
+     * @param upDown    'true' to specify the direction where this floating window appears will be 'Up' or 'Down' from
+     *                  the 'ownerNode', otherwise 'false', to specify the direction where this floating window appears
+     *                  will be 'Left' or 'Right' from the 'ownerNode'.
+     */
+    public void showAt(Node ownerNode, Node pointAt, double width, double height, double shift, boolean upDown) {
+        Bounds bounds = ownerNode.localToScreen(ownerNode.getBoundsInLocal());
+        Screen screen = Screen.getScreensForRectangle(bounds.getCenterX(), bounds.getCenterY(), 0.0, 0.0).getFirst();
+        if (upDown) {
+            if (bounds.getCenterY() > screen.getBounds().getMinY() + (screen.getBounds().getHeight() / 2.0)) {
+                this.showAt(ownerNode, width, height, ownerNode, -shift, -shift, pointAt, Side.TOP);
+            } else {
+                this.showAt(ownerNode, width, height, ownerNode, -shift, shift, pointAt, Side.BOTTOM);
+            }
+        } else {
+            if (bounds.getCenterX() > screen.getBounds().getMinX() + (screen.getBounds().getWidth() / 2.0)) {
+                this.showAt(ownerNode, width, height, ownerNode, -shift, shift, pointAt, Side.LEFT);
+            } else {
+                this.showAt(ownerNode, width, height, ownerNode, shift, shift, pointAt, Side.RIGHT);
+            }
+        }
+    }
+
+    /**
+     * Shows the floating window based on a direction related to owner-node and also pointing at owner-node. The owner
+     * Node is important because this floating window will not auto-hide pressing or clicking on the owner Node, while
+     * it will hide when pressing/clicking anywhere else outside this floating window. The owner Node should NOT be null
+     * and must be associated with a 'javafx.stage.Window' on the Scene.
+     * @param ownerNode the owner Node of this floating window. It should NOT be null and must be associated with
+     *                  a 'javafx.stage.Window' on the Scene. The floating-window's arrow will be pointing at this node
+     *                  too when using this method.
+     * @param width     the width of this floating window.
+     * @param height    the height of this floating window.
+     * @param shift     the X and Y shift of the floating window position from the owner-node.
+     * @param upDown    'true' to specify the direction where this floating window appears will be 'Up' or 'Down' from
+     *                  the 'ownerNode', otherwise 'false', to specify the direction where this floating window appears
+     *                  will be 'Left' or 'Right' from the 'ownerNode'.
+     */
+    public void showAt(Node ownerNode, double width, double height, double shift, boolean upDown) {
+        this.showAt(ownerNode, ownerNode, width, height, shift, upDown);
     }
 
     /**
@@ -373,8 +425,8 @@ public class FloatingWindow extends PopupWindow {
     /**
      * A private method used to update the position (used by dragged event too).
      *
-     * @param newBounds new bounds, in screen coordinates, for the inside pane (that is shown as the virtual window)
-     * @return          the position of the inside pane (that is shown as the virtual window)
+     * @param newBounds new bounds, in screen coordinates, for the inside pane (that is shown as the virtual window).
+     * @return          the position of the inside pane (that is shown as the virtual window).
      */
     private Point2D updatePositions(Bounds newBounds) {
         // Those next 4 variables are the maximum possible bounds so that the floating window can contain all
